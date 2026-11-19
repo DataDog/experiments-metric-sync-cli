@@ -24,3 +24,7 @@ because they are outside its scope:
   permits it.
 * `$defs/diff_entry.properties.affected_bandit_ids` is absent. It only appears in
   responses, so it does not affect what this client can submit.
+
+## Local additions
+
+The `owner_email` metric property mirrors the pending `dd-source` metric owner change (ddoghq/dd-source#190191). It was added here ahead of that change merging; re-vendor the file from `dd-source` once it lands and drop this note.
