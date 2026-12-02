@@ -73,6 +73,8 @@ func TestModelMatchesSchema(t *testing.T) {
 		{def: "property_ref", typ: PropertyRef{}, cliOnly: []string{"warehouse_metric_property_id"}},
 		{def: "property_filter", typ: PropertyFilter{}},
 		{def: "property_breakout", typ: PropertyBreakout{}},
+		{def: "metric_collection", typ: MetricCollection{}},
+		{def: "metric_collection_member", typ: MetricCollectionMember{}},
 	} {
 		name := reflect.TypeOf(tc.typ).Name()
 		t.Run(name+"/"+tc.def, func(t *testing.T) {
