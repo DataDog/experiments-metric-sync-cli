@@ -190,3 +190,44 @@ func TestBuildSerializesCanonicalRatioAggregationKeys(t *testing.T) {
 		t.Fatalf("serialized ratio contains legacy denominator key: %s", body)
 	}
 }
+
+func TestBuildKeepsMetricTeamsAndTheirOmission(t *testing.T) {
+	teams := []string{"checkout"}
+	files := []model.FileConfig{{
+		Path: "metrics.yaml",
+		Config: model.SyncConfig{
+			SchemaVersion: 1,
+			SyncTag:       "checkout",
+			Metrics: []model.Metric{
+				{SyncID: "declared", Teams: &teams},
+				{SyncID: "cleared", Teams: &[]string{}},
+				{SyncID: "omitted"},
+			},
+		},
+	}}
+
+	got, _, err := Build(files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := json.Marshal(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var decoded struct {
+		Metrics []map[string]json.RawMessage `json:"metrics"`
+	}
+	if err := json.Unmarshal(encoded, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := string(decoded.Metrics[0]["teams"]), `["checkout"]`; got != want {
+		t.Fatalf("declared teams = %s, want %s", got, want)
+	}
+	if got, want := string(decoded.Metrics[1]["teams"]), `[]`; got != want {
+		t.Fatalf("cleared teams = %s, want %s: an empty list must survive as a clear", got, want)
+	}
+	if _, ok := decoded.Metrics[2]["teams"]; ok {
+		t.Fatalf("omitted teams were serialized as %s; omission must stay absent so the server preserves them", decoded.Metrics[2]["teams"])
+	}
+}

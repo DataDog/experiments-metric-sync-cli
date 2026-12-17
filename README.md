@@ -183,6 +183,24 @@ This option requires corresponding Metric Sync API support and metric-property
 breakouts to be enabled for the organization. Do not release this CLI change
 before that API support is deployed.
 
+### Metric teams
+
+`teams` sets the owning teams of a metric, as bare team handles without the
+`team:` prefix:
+
+```yaml
+metrics:
+  - sync_id: checkout_revenue
+    name: Checkout revenue
+    teams: [checkout, growth-experiments]
+```
+
+Omit the field to leave existing teams untouched, for example when adopting a
+metric that already has an owner. Use `teams: []` to clear them. Handles are not
+checked against the team directory: ownership is display metadata and does not
+grant access, so a typo produces a handle that no team answers to. A renamed
+team does not rewrite handles already recorded on a metric.
+
 ## Idempotency
 
 The CLI sends an `Idempotency-Key` for `plan` and `execute` requests. In CI, the

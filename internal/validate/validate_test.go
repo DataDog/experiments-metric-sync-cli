@@ -573,3 +573,49 @@ func measureRefConfig(ref model.MeasureRef, operation string) model.SyncConfig {
 	config.WarehouseMetricSources[0].SubjectTypes = []model.SourceSubjectType{{Name: "Customer", ColumnName: "customer_id"}}
 	return config
 }
+
+func TestMetricTeams(t *testing.T) {
+	hands := func(handles ...string) *[]string { return &handles }
+	for _, tc := range []struct {
+		name          string
+		teams         *[]string
+		path, message string
+	}{
+		{name: "omitted"},
+		{name: "empty clears", teams: hands()},
+		{name: "single", teams: hands("checkout")},
+		{name: "several", teams: hands("checkout", "growth-experiments", "sre.platform")},
+		{name: "at limit", teams: hands(teamHandles(maxMetricTeams)...)},
+		{name: "over limit", teams: hands(teamHandles(maxMetricTeams + 1)...), path: "teams", message: "at most 20"},
+		{name: "empty handle", teams: hands(""), path: "teams[0]", message: "cannot be empty"},
+		{name: "blank handle", teams: hands("  "), path: "teams[0]", message: "cannot be empty"},
+		{name: "padded handle", teams: hands(" checkout"), path: "teams[0]", message: "leading or trailing whitespace"},
+		{name: "reserved prefix", teams: hands("team:checkout"), path: "teams[0]", message: "reserved team: prefix"},
+		{name: "illegal characters", teams: hands("check out"), path: "teams[0]", message: "must start with an alphanumeric"},
+		{name: "leading dash", teams: hands("-checkout"), path: "teams[0]", message: "must start with an alphanumeric"},
+		{name: "duplicate", teams: hands("checkout", "checkout"), path: "teams[1]", message: "duplicates another team handle"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			metric := model.Metric{
+				SyncID:     "metric",
+				Name:       "metric",
+				MetricType: "simple",
+				Teams:      tc.teams,
+				SimpleMetricAggregation: &model.SimpleMetricAggregation{
+					Operation: "count",
+					Measure:   model.MeasureRef{Kind: "each_record", WarehouseMetricSourceSyncID: "src"},
+				},
+			}
+			issues := ValidateFiles([]model.FileConfig{{Path: "metric-sync.yaml", Config: thresholdConfig(metric)}})
+			assertValidationIssue(t, issues, "metrics[0].", tc.path, tc.message)
+		})
+	}
+}
+
+func teamHandles(count int) []string {
+	handles := make([]string, 0, count)
+	for i := 0; i < count; i++ {
+		handles = append(handles, "team-"+string(rune('a'+i)))
+	}
+	return handles
+}

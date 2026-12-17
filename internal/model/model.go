@@ -89,12 +89,14 @@ type PropertyBreakout struct {
 
 type Metric struct {
 	// A pointer preserves [] (clear) separately from omission (leave unchanged).
-	PropertyBreakouts           *[]PropertyBreakout          `json:"property_breakouts,omitempty" yaml:"property_breakouts,omitempty"`
-	SyncID                      string                       `json:"sync_id" yaml:"sync_id"`
-	ExistingID                  string                       `json:"existing_id,omitempty" yaml:"existing_id,omitempty"`
-	UpgradeByName               bool                         `json:"upgrade_by_name,omitempty" yaml:"upgrade_by_name,omitempty"`
-	Name                        string                       `json:"name" yaml:"name"`
-	Description                 string                       `json:"description,omitempty" yaml:"description,omitempty"`
+	PropertyBreakouts *[]PropertyBreakout `json:"property_breakouts,omitempty" yaml:"property_breakouts,omitempty"`
+	SyncID            string              `json:"sync_id" yaml:"sync_id"`
+	ExistingID        string              `json:"existing_id,omitempty" yaml:"existing_id,omitempty"`
+	UpgradeByName     bool                `json:"upgrade_by_name,omitempty" yaml:"upgrade_by_name,omitempty"`
+	Name              string              `json:"name" yaml:"name"`
+	Description       string              `json:"description,omitempty" yaml:"description,omitempty"`
+	// A pointer preserves [] (clear) separately from omission (leave unchanged).
+	Teams                       *[]string                    `json:"teams,omitempty" yaml:"teams,omitempty"`
 	MetricType                  string                       `json:"metric_type" yaml:"metric_type"`
 	FormatAsPercent             bool                         `json:"format_as_percent,omitempty" yaml:"format_as_percent,omitempty"`
 	ReferenceURL                string                       `json:"reference_url,omitempty" yaml:"reference_url,omitempty"`
