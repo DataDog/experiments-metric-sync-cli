@@ -196,10 +196,16 @@ metrics:
 ```
 
 Omit the field to leave existing teams untouched, for example when adopting a
-metric that already has an owner. Use `teams: []` to clear them. Handles are not
-checked against the team directory: ownership is display metadata and does not
-grant access, so a typo produces a handle that no team answers to. A renamed
-team does not rewrite handles already recorded on a metric.
+metric that already has an owner. Use `teams: []` to clear them. A bare
+`teams:` with no value is read as omitted, so it preserves existing teams rather
+than clearing them. Handles are not checked against the team directory:
+ownership is display metadata and does not grant access, so a typo produces a
+handle that no team answers to. A renamed team does not rewrite handles already
+recorded on a metric.
+
+This option requires corresponding Metric Sync API support. Do not release this
+CLI change before that API support is deployed: the metric schema rejects unknown
+fields, so an older API fails the whole submission rather than ignoring `teams`.
 
 ## Idempotency
 

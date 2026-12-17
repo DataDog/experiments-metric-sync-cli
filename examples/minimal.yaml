@@ -25,7 +25,8 @@ metrics:
     metric_type: simple
     desired_change: METRIC_INCREASES
     # Optional: bare team handles that own the metric. Omit to leave existing
-    # teams untouched; an empty list clears them.
+    # teams untouched; an empty list clears them. Requires API support for the
+    # field: older APIs reject the whole submission rather than ignoring it.
     teams:
       - checkout
     simple_metric_aggregation:
