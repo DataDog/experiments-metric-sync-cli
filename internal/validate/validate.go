@@ -172,6 +172,9 @@ func validateTeams(add func(string, string), path string, metric model.Metric) {
 		case !teamHandlePattern.MatchString(handle):
 			add(handlePath, "must start with an alphanumeric character and contain only alphanumeric, underscore, dot, or dash characters")
 			continue
+		case utf8.RuneCountInString(handle) > 255:
+			add(handlePath, "must contain at most 255 characters")
+			continue
 		}
 		if seen[handle] {
 			add(handlePath, "duplicates another team handle on this metric")

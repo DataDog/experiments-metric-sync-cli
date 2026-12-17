@@ -594,6 +594,8 @@ func TestMetricTeams(t *testing.T) {
 		{name: "illegal characters", teams: hands("check out"), path: "teams[0]", message: "must start with an alphanumeric"},
 		{name: "leading dash", teams: hands("-checkout"), path: "teams[0]", message: "must start with an alphanumeric"},
 		{name: "duplicate", teams: hands("checkout", "checkout"), path: "teams[1]", message: "duplicates another team handle"},
+		{name: "at the length limit", teams: hands(strings.Repeat("a", 255))},
+		{name: "over the length limit", teams: hands(strings.Repeat("a", 256)), path: "teams[0]", message: "at most 255 characters"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			metric := model.Metric{
