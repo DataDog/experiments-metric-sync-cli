@@ -249,8 +249,10 @@
           "$ref": "#/$defs/description"
         },
         "owner_email": {
-          "type": ["string", "null"],
-          "description": "Email of the Datadog user shown as the metric's creator. Must belong to an active member of the org. Omitting the field clears the owner."
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 254,
+          "description": "Email of a user in the synced org to show as the metric's creator. Without it, a metric the sync created shows in the UI as created by Metric Sync."
         },
         "metric_type": {
           "type": "string",

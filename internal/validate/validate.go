@@ -126,7 +126,7 @@ func validateMetric(add func(string, string), path string, metric model.Metric) 
 	// value stays out of the validation output and its debug log entry. A valid
 	// address still reaches the debug log: plan and execute log the request payload.
 	if metric.OwnerEmail != "" && !validOwnerEmail(metric.OwnerEmail) {
-		add(path+".owner_email", fmt.Sprintf("metric %q: must be a plain email address such as jane@example.com, without a display name or comment", metric.SyncID))
+		add(path+".owner_email", fmt.Sprintf("metric %q: must be a plain email address such as jane@example.com, at most %d characters, without a display name, comment, or any of %% * ?", metric.SyncID, maxOwnerEmailLength))
 	}
 	switch metric.MetricType {
 	case "simple":
@@ -527,10 +527,16 @@ func requireSyncID(add func(string, string), path string, value string) {
 	}
 }
 
-// validOwnerEmail must match the server's check exactly: net/mail must parse the
-// trimmed, lowercased address back to itself.
+// maxOwnerEmailLength is the longest address the server accepts.
+const maxOwnerEmailLength = 254
+
+// validOwnerEmail must match the server's check exactly: the trimmed, lowercased
+// address is at most 254 bytes, has no %, * or ?, and net/mail parses it back to itself.
 func validOwnerEmail(value string) bool {
 	normalized := strings.ToLower(strings.TrimSpace(value))
+	if normalized == "" || len(normalized) > maxOwnerEmailLength || strings.ContainsAny(normalized, "%*?") {
+		return false
+	}
 	address, err := mail.ParseAddress(normalized)
 	return err == nil && address.Address == normalized
 }

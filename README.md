@@ -126,8 +126,8 @@ synced. Omitting `owner_email` clears the owner.
 
 `validate`, `plan`, and `execute` check locally that the value is a plain
 address such as `jane.doe@example.com`, ignoring case and surrounding spaces.
-Display names (`Jane <jane@example.com>`), comments, and spaces inside the
-address are rejected. Datadog checks org membership when it processes the sync.
+Display names (`Jane <jane@example.com>`), comments, spaces inside the address,
+the characters `%`, `*` and `?`, and addresses over 254 characters are rejected. Datadog checks org membership when it processes the sync.
 
 ### Properties and filters
 

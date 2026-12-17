@@ -27,4 +27,4 @@ because they are outside its scope:
 
 ## Local additions
 
-The `owner_email` metric property mirrors the pending `dd-source` metric owner change (ddoghq/dd-source#190191). It was added here ahead of that change merging; re-vendor the file from `dd-source` once it lands and drop this note.
+The `owner_email` metric property is copied from `dd-source` as merged in ddoghq/dd-source#190191 (merge commit `e72c59f3e6d0ba65e3af88d5d34d3354c74b33ed`). The rest of the file is not re-vendored, so it still differs from `dd-source` elsewhere; drop this note when the whole file is refreshed.

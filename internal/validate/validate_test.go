@@ -645,6 +645,11 @@ func TestValidateOwnerEmail(t *testing.T) {
 		{email: "jane..doe@example.com", valid: false},
 		{email: "Jane <jane@example.com>", valid: false},
 		{email: "jane@example.com (Jane)", valid: false},
+		{email: "jane%team@example.com", valid: false},
+		{email: "jane*@example.com", valid: false},
+		{email: "jane?@example.com", valid: false},
+		{email: strings.Repeat("a", 254-len("@example.com")) + "@example.com", valid: true},
+		{email: strings.Repeat("a", 255-len("@example.com")) + "@example.com", valid: false},
 	} {
 		t.Run(tc.email, func(t *testing.T) {
 			issues := ValidateFiles([]model.FileConfig{{
