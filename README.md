@@ -204,8 +204,9 @@ handle that no team answers to. A renamed team does not rewrite handles already
 recorded on a metric.
 
 This option requires corresponding Metric Sync API support. Do not release this
-CLI change before that API support is deployed: the metric schema rejects unknown
-fields, so an older API fails the whole submission rather than ignoring `teams`.
+CLI change before that API support is deployed. An older API does not reject the
+field: its JSON decoder drops keys it does not know, so the sync would report
+success while the metric stayed unowned. Deploy the API support first.
 
 ## Idempotency
 
