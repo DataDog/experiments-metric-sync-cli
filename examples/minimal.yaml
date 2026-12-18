@@ -24,6 +24,12 @@ metrics:
     name: Checkout revenue
     metric_type: simple
     desired_change: METRIC_INCREASES
+    # Optional: bare team handles that own the metric. Omit to leave existing
+    # teams untouched; an empty list clears them. Requires API support for the
+    # field: an older API silently drops it, so the sync succeeds and the metric
+    # stays unowned. Deploy the API support first.
+    teams:
+      - checkout
     simple_metric_aggregation:
       operation: sum
       measure:

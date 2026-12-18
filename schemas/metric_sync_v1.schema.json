@@ -56,6 +56,13 @@
       "minLength": 1,
       "maxLength": 255
     },
+    "team_handle": {
+      "type": "string",
+      "description": "A team handle without the team: prefix.",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
     "description": {
       "type": ["string", "null"],
       "default": "",
@@ -256,6 +263,13 @@
         },
         "reference_url": {
           "$ref": "#/$defs/nullable_uri"
+        },
+        "teams": {
+          "description": "Bare team handles (no team: prefix) that own this metric. Omit to preserve existing teams; [] clears them. Ownership is cosmetic and grants no access.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/team_handle" },
+          "maxItems": 20,
+          "uniqueItems": true
         },
         "guardrail_cutoff_threshold": {
           "type": ["number", "null"]

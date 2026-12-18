@@ -13,3 +13,14 @@ Source commit when initially vendored:
 ```
 
 Until Datadog publishes a public schema artifact, `dd-source` remains the source of truth. Update this file when refreshing the vendored schema so schema drift is detectable.
+
+`teams` and `$defs/team_handle` were added by the metric teams change (EX-4426).
+
+Known discrepancies against `dd-source` `main` as of that change, left untouched
+because they are outside its scope:
+
+* `simple_operation` and `ratio_component_operation` still list `timeTo`, which
+  `dd-source` has since dropped; the API rejects `timeTo` even though this copy
+  permits it.
+* `$defs/diff_entry.properties.affected_bandit_ids` is absent. It only appears in
+  responses, so it does not affect what this client can submit.

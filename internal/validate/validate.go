@@ -15,6 +15,13 @@ import (
 
 var syncIDPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]*$`)
 
+// teamHandlePattern is narrower than syncIDPattern: a ":" would be ambiguous
+// inside the stored team:<handle> tag.
+var teamHandlePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*$`)
+
+// maxMetricTeams mirrors the backend cap on a metric's team list.
+const maxMetricTeams = 20
+
 type Issue struct {
 	File    string `json:"file,omitempty"`
 	Path    string `json:"path"`
@@ -135,6 +142,45 @@ func validateMetric(add func(string, string), path string, metric model.Metric) 
 		}
 	default:
 		add(path+".metric_type", "must be simple, ratio, or percentile")
+	}
+	validateTeams(add, path+".teams", metric)
+}
+
+// validateTeams mirrors the backend rules so a bad handle fails in CI rather than
+// on submit. Handles are not checked against the team directory: they are stored
+// as-is, the same way the metric teams API treats them.
+func validateTeams(add func(string, string), path string, metric model.Metric) {
+	if metric.Teams == nil {
+		return
+	}
+	if len(*metric.Teams) > maxMetricTeams {
+		add(path, fmt.Sprintf("must contain at most %d handles", maxMetricTeams))
+	}
+	seen := map[string]bool{}
+	for i, handle := range *metric.Teams {
+		handlePath := fmt.Sprintf("%s[%d]", path, i)
+		switch {
+		case strings.TrimSpace(handle) == "":
+			add(handlePath, "cannot be empty")
+			continue
+		case strings.TrimSpace(handle) != handle:
+			add(handlePath, "must not have leading or trailing whitespace")
+			continue
+		case strings.HasPrefix(handle, "team:"):
+			add(handlePath, "must not use the reserved team: prefix")
+			continue
+		case !teamHandlePattern.MatchString(handle):
+			add(handlePath, "must start with an alphanumeric character and contain only alphanumeric, underscore, dot, or dash characters")
+			continue
+		case utf8.RuneCountInString(handle) > 255:
+			add(handlePath, "must contain at most 255 characters")
+			continue
+		}
+		if seen[handle] {
+			add(handlePath, "duplicates another team handle on this metric")
+			continue
+		}
+		seen[handle] = true
 	}
 }
 
