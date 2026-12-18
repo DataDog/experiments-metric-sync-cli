@@ -6,6 +6,7 @@ package validate
 
 import (
 	"fmt"
+	"net/mail"
 	"regexp"
 	"strings"
 	"unicode/utf8"
@@ -120,6 +121,12 @@ func validateMetric(add func(string, string), path string, metric model.Metric) 
 	require(add, path+".metric_type", metric.MetricType)
 	if metric.DesiredChange != "" && !oneOf(metric.DesiredChange, "METRIC_INCREASES", "METRIC_DECREASES") {
 		add(path+".desired_change", "must be METRIC_INCREASES or METRIC_DECREASES")
+	}
+	// The message names the metric rather than echoing the address, so a rejected
+	// value stays out of the validation output and its debug log entry. A valid
+	// address still reaches the debug log: plan and execute log the request payload.
+	if metric.OwnerEmail != "" && !validOwnerEmail(metric.OwnerEmail) {
+		add(path+".owner_email", fmt.Sprintf("metric %q: must be a plain email address such as jane@example.com, at most %d characters, without a display name, comment, or any of %% * ?", metric.SyncID, maxOwnerEmailLength))
 	}
 	switch metric.MetricType {
 	case "simple":
@@ -518,6 +525,20 @@ func requireSyncID(add func(string, string), path string, value string) {
 	if value != "" && !syncIDPattern.MatchString(value) {
 		add(path, "must start with an alphanumeric character and contain only alphanumeric, underscore, dot, colon, or dash characters")
 	}
+}
+
+// maxOwnerEmailLength is the longest address the server accepts.
+const maxOwnerEmailLength = 254
+
+// validOwnerEmail must match the server's check exactly: the trimmed, lowercased
+// address is at most 254 bytes, has no %, * or ?, and net/mail parses it back to itself.
+func validOwnerEmail(value string) bool {
+	normalized := strings.ToLower(strings.TrimSpace(value))
+	if normalized == "" || len(normalized) > maxOwnerEmailLength || strings.ContainsAny(normalized, "%*?") {
+		return false
+	}
+	address, err := mail.ParseAddress(normalized)
+	return err == nil && address.Address == normalized
 }
 
 func oneOf(value string, allowed ...string) bool {

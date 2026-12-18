@@ -95,6 +95,7 @@ type Metric struct {
 	UpgradeByName     bool                `json:"upgrade_by_name,omitempty" yaml:"upgrade_by_name,omitempty"`
 	Name              string              `json:"name" yaml:"name"`
 	Description       string              `json:"description,omitempty" yaml:"description,omitempty"`
+	OwnerEmail        string              `json:"owner_email,omitempty" yaml:"owner_email,omitempty"`
 	// A pointer preserves [] (clear) separately from omission (leave unchanged).
 	Teams                       *[]string                    `json:"teams,omitempty" yaml:"teams,omitempty"`
 	MetricType                  string                       `json:"metric_type" yaml:"metric_type"`

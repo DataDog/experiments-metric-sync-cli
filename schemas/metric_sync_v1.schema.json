@@ -248,6 +248,12 @@
         "description": {
           "$ref": "#/$defs/description"
         },
+        "owner_email": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 254,
+          "description": "Email of a user in the synced org to show as the metric's creator. Without it, a metric the sync created shows in the UI as created by Metric Sync."
+        },
         "metric_type": {
           "type": "string",
           "enum": ["simple", "ratio", "percentile"]
